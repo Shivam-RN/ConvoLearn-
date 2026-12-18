@@ -8,7 +8,6 @@ import { z } from "zod"
 import {
     Form,
     FormControl,
-    FormDescription,
     FormField,
     FormItem,
     FormLabel,
@@ -33,8 +32,11 @@ const formSchema = z.object({
     topic: z.string().min(1, { message: 'Topic is required.'}),
     voice: z.string().min(1, { message: 'Voice is required.'}),
     style: z.string().min(1, { message: 'Style is required.'}),
-    duration: z.coerce.number().min(1, { message: 'Duration is required.'}),
-})
+duration: z.coerce
+    .number()
+    .int()
+    .min(2, { message: 'Minimum session duration is 2 minutes.' })
+    .max(120, { message: 'Maximum session duration is 120 minutes.' }),})
 
 
 const CompanionForm = () => {
@@ -46,7 +48,7 @@ const CompanionForm = () => {
             topic: '',
             voice: '',
             style: '',
-            duration: 15,
+            duration: 2,
         }
     })
 
@@ -194,23 +196,33 @@ const CompanionForm = () => {
                 />
 
                 <FormField
-                    control={form.control}
-                    name="duration"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Estimated session duration in minutes</FormLabel>
-                            <FormControl>
-                                <Input
-                                    type="number"
-                                    placeholder="15"
-                                    {...field}
-                                    className="input"
-                                />
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
-                    )}
+    control={form.control}
+    name="duration"
+    render={({ field }) => (
+        <FormItem>
+            <FormLabel>Estimated session duration in minutes</FormLabel>
+            <FormControl>
+                <Input
+                    type="number"
+                    min={2}
+                    max={120}
+                    step={1}
+                    placeholder="2"
+                    {...field}
+                    value={field.value}
+                    onChange={(e) => field.onChange(e.target.value)}
+                    onKeyDown={(e) => {
+                        if (["-", "e", "E"].includes(e.key)) {
+                            e.preventDefault();
+                        }
+                    }}
+                    className="input"
                 />
+            </FormControl>
+            <FormMessage />
+        </FormItem>
+    )}
+/>
                 <Button type="submit" className="w-full cursor-pointer">Build Your Companion</Button>
             </form>
         </Form>

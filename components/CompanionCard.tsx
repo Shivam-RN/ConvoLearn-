@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
+import { useAuth } from "@clerk/nextjs";
 
 interface CompanionCardProps {
   id: string;
@@ -29,25 +30,34 @@ const CompanionCard = ({
   const router = useRouter(); // ✅ Add router to refresh after action
   const [isBookmarked, setIsBookmarked] = useState(initialBookmarkState);
   const [loading, setLoading] = useState(false);
+  const { isSignedIn, isLoaded } = useAuth();
 
   const handleBookmark = async () => {
-    try {
-      setLoading(true);
+  if (!isLoaded || loading) return;
 
-      if (isBookmarked) {
-        await removeBookmark(id, pathname);
-      } else {
-        await addBookmark(id, pathname);
-      }
+  if (!isSignedIn) {
+    router.push("/sign-in");
+    return;
+  }
 
-      setIsBookmarked((prev) => !prev);
-      router.refresh(); // ✅ Re-fetch server-side data to keep UI consistent
-    } catch (error) {
-      console.error("Bookmark error:", error);
-    } finally {
-      setLoading(false);
+  try {
+    setLoading(true);
+
+    if (isBookmarked) {
+      await removeBookmark(id, pathname);
+    } else {
+      await addBookmark(id, pathname);
     }
-  };
+
+    setIsBookmarked((prev) => !prev);
+    router.refresh();
+
+  } catch (error) {
+    console.error("Bookmark error:", error);
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <article className="companion-card" style={{ backgroundColor: color }}>
@@ -56,7 +66,7 @@ const CompanionCard = ({
         <button
           className="companion-bookmark"
           onClick={handleBookmark}
-          disabled={loading}
+         disabled={loading || !isLoaded}
           aria-label="Toggle Bookmark"
         >
           <Image

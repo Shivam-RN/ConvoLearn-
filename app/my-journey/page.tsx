@@ -19,9 +19,9 @@ const Profile = async () => {
 
   if (!user) redirect("/sign-in");
 
-  const companions = await getUserCompanions(user.id);
-  const sessionHistory = await getUserSessions(user.id);
-  const bookmarkedCompanions = await getBookmarkedCompanions(user.id);
+  const companions = await getUserCompanions();
+const sessionHistory = await getUserSessions();
+const bookmarkedCompanions = await getBookmarkedCompanions();
   
 
   return (

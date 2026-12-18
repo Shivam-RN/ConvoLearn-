@@ -15,7 +15,7 @@ const CompanionsLibrary = async ({ searchParams }: SearchParams) => {
 
   let bookmarkedIds: string[] = [];
   if (user) {
-    bookmarkedIds = await getBookmarkedIds(user.id);
+    bookmarkedIds = await getBookmarkedIds();
   }
 
   const companionsWithBookmarks = companions.map((companion) => ({
